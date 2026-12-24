@@ -71,7 +71,7 @@ export function Game() {
           This portfolio is a 3D game, and this browser can't run WebGL. The ducks send their
           regrets.
         </p>
-        <a className="in-btn in-primary" href="/cv">
+        <a className="in-btn in-primary" href={`${import.meta.env.BASE_URL}cv`}>
           Read the plain CV
         </a>
       </div>

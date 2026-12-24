@@ -187,7 +187,7 @@ export function Editor() {
             <Pause />
           </span>
         </div>
-        <a className="ed-tool" href="/cv">
+        <a className="ed-tool" href={`${import.meta.env.BASE_URL}cv`}>
           Plain CV, no ducks
         </a>
       </nav>

@@ -52,7 +52,7 @@ export type Project = {
 };
 
 // To add your own screenshots: put files in /public/projects and list them in `images`,
-// e.g. images: [{ src: "/projects/haven-1.png", alt: "Haven Strike gameplay" }]
+// e.g. images: [{ src: "projects/haven-1.png", alt: "Haven Strike gameplay" }]
 export const projects: Project[] = [
   {
     id: "salvage",

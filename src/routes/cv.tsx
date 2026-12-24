@@ -23,7 +23,7 @@ function CvPage() {
               </a>
             ))}
           </div>
-          <a className="cv-game" href="/">
+          <a className="cv-game" href={import.meta.env.BASE_URL}>
             Play this CV instead (contains ducks)
           </a>
         </header>

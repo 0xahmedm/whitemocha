@@ -17,9 +17,21 @@ const stripSourceFromThreeJsx = {
   },
 };
 
+// GitHub Pages is a static host that serves the site from /ShooterPortfolio/, so that build
+// skips the server bundle and writes each route out as HTML. Other builds are unaffected.
+const isPages = process.env["GITHUB_PAGES"] === "true";
+
 export default defineConfig({
-  vite: { plugins: [stripSourceFromThreeJsx] },
+  vite: {
+    plugins: [stripSourceFromThreeJsx],
+    ...(isPages && { base: "/ShooterPortfolio/" }),
+  },
+  ...(isPages && { nitro: false as const }),
   tanstackStart: {
+    ...(isPages && {
+      prerender: { enabled: true, crawlLinks: false, failOnError: true },
+      pages: [{ path: "/" }, { path: "/cv" }],
+    }),
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
