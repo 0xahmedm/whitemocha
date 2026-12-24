@@ -17,13 +17,27 @@ const stripSourceFromThreeJsx = {
   },
 };
 
+// Tells the loading screen which file to download and how big it is (see src/game/loadGame.ts).
+const gameChunkUrl = {
+  name: "game-chunk-url",
+  generateBundle(_: unknown, bundle: Record<string, { type: string; code?: string }>) {
+    const files = Object.entries(bundle);
+    const game = files.find(([file]) => /\/Game-[\w-]+\.js$/.test(file));
+    if (!game?.[1].code) return;
+    const value = `${game[0]}|${Buffer.byteLength(game[1].code)}`;
+    for (const [, chunk] of files) {
+      if (chunk.code) chunk.code = chunk.code.replace("__GAME_CHUNK__", value);
+    }
+  },
+};
+
 // GitHub Pages is a static host that serves the site from /ShooterPortfolio/, so that build
 // skips the server bundle and writes each route out as HTML. Other builds are unaffected.
 const isPages = process.env["GITHUB_PAGES"] === "true";
 
 export default defineConfig({
   vite: {
-    plugins: [stripSourceFromThreeJsx],
+    plugins: [stripSourceFromThreeJsx, gameChunkUrl],
     ...(isPages && { base: "/ShooterPortfolio/" }),
   },
   ...(isPages && { nitro: false as const }),

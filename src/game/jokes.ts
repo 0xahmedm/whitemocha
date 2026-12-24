@@ -7,6 +7,15 @@ export const bootLogs: [LogLevel, string][] = [
   ["error", "NullReferenceException: 'job' was not set to an instance of an object."],
 ];
 
+export const loadingJokes = [
+  "Importing rubber ducks. They refuse to be compressed.",
+  "Why did the duck fail code review? Too many quack fixes.",
+  "Compiling 4,096 shader variants of yellow.",
+  'Asked the ducks for an ETA. They said "quack".',
+  "Teaching the ducks about colliders. It's going badly.",
+  "One duck is blocking the main thread. It won't move.",
+];
+
 export const duckLines = [
   "works on my machine",
   "it's a feature",

@@ -1,24 +1,25 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { useEffect, useState, type ComponentType } from "react";
 
-const Game = lazy(() => import("@/game/Game").then((m) => ({ default: m.Game })));
+import { Loading } from "@/game/Loading";
+import { loadGame } from "@/game/loadGame";
 
 export const Route = createFileRoute("/")({
   ssr: false,
   component: Index,
+  // Also what the server puts in the HTML, so the loading screen shows before any script runs.
+  pendingComponent: () => <Loading />,
 });
 
 function Index() {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const [Game, setGame] = useState<ComponentType | null>(null);
+  const [progress, setProgress] = useState<number | null>(null);
+  const [error, setError] = useState<unknown>(null);
 
-  if (!mounted) {
-    return <div className="fixed inset-0 bg-[#a9cbe6]" />;
-  }
+  useEffect(() => {
+    loadGame(setProgress).then((component) => setGame(() => component), setError);
+  }, []);
 
-  return (
-    <Suspense fallback={<div className="fixed inset-0 bg-[#a9cbe6]" />}>
-      <Game />
-    </Suspense>
-  );
+  if (error) throw error;
+  return Game ? <Game /> : <Loading progress={progress} />;
 }

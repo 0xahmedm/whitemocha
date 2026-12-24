@@ -148,6 +148,7 @@
 /* ---------- Game: shared ---------- */
 @layer components {
   .game-root,
+  .game-loading,
   .game-fallback {
     --ed-bg: #383838;
     --ed-dark: #2a2a2a;
@@ -195,6 +196,98 @@
   }
   .game-fallback h1 {
     font: 400 40px/1.1 var(--font-display);
+  }
+
+  /* ---------- Loading (Unity's "Hold on" popup) ---------- */
+  .game-loading {
+    display: grid;
+    place-items: center;
+    padding: 16px;
+  }
+  .ld-window {
+    width: min(440px, 100%);
+    border: 1px solid var(--ed-line);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--ed-bg);
+    box-shadow: 0 18px 50px rgb(29 32 38 / 35%);
+    /* Cached loads finish before this appears, so the popup never flashes. */
+    animation: ld-in 0.2s 0.15s both;
+  }
+  .ld-title {
+    padding: 7px 14px;
+    background: #202020;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .ld-body {
+    padding: 18px 20px 16px;
+  }
+  .ld-joke {
+    min-height: 3em;
+    font-size: 16px;
+    color: #fff;
+    text-wrap: balance;
+  }
+  .ld-track {
+    --duck-w: 34px;
+    position: relative;
+    height: 12px;
+    margin-top: 36px;
+    border-radius: 6px;
+    background: var(--ed-line);
+  }
+  .ld-fill {
+    width: max(var(--duck-w) / 2, 100% * var(--p));
+    height: 100%;
+    border-radius: inherit;
+    background: var(--duck);
+    transition: width 0.25s ease-out;
+  }
+  .ld-duck {
+    position: absolute;
+    bottom: 8px;
+    left: calc((100% - var(--duck-w)) * var(--p));
+    width: var(--duck-w);
+    transform-origin: 50% 90%;
+    transition: left 0.25s ease-out;
+    animation: ld-waddle 0.5s ease-in-out infinite alternate;
+  }
+  .ld-track[data-busy="true"] .ld-fill {
+    width: calc(var(--duck-w) / 2);
+  }
+  .ld-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 16px;
+    margin-top: 12px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ed-dim);
+  }
+  .ld-foot a {
+    color: var(--ed-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  @keyframes ld-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes ld-waddle {
+    from {
+      transform: rotate(-9deg);
+    }
+    to {
+      transform: rotate(9deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ld-duck {
+      animation: none;
+    }
   }
 
   /* ---------- Editor (start and pause screen) ---------- */
