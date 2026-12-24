@@ -176,7 +176,7 @@ export function Editor() {
   const touch = isTouch();
   return (
     <div className="ed-shell">
-      <header className="ed-title">ShooterPortfolio - SampleScene* - Hireable 2026.3 LTS</header>
+      <header className="ed-title">WhiteMocha - SampleScene* - Hireable 2026.3 LTS</header>
       <nav className="ed-toolbar" aria-label="Toolbar">
         <MuteButton />
         <div className="ed-transport">
