@@ -13,11 +13,11 @@ function Index() {
   useEffect(() => setMounted(true), []);
 
   if (!mounted) {
-    return <div className="fixed inset-0 bg-[#1a1d23]" />;
+    return <div className="fixed inset-0 bg-[#a9cbe6]" />;
   }
 
   return (
-    <Suspense fallback={<div className="fixed inset-0 bg-[#1a1d23]" />}>
+    <Suspense fallback={<div className="fixed inset-0 bg-[#a9cbe6]" />}>
       <Game />
     </Suspense>
   );
