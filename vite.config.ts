@@ -31,18 +31,20 @@ const gameChunkUrl = {
   },
 };
 
-// GitHub Pages is a static host that serves the site from /ShooterPortfolio/, so that build
-// skips the server bundle and writes each route out as HTML. Other builds are unaffected.
+// GitHub Pages and Vercel (which sets VERCEL=1) host the site as static files, so those builds
+// skip the server bundle and write each route out as HTML. Other builds are unaffected.
+// Only GitHub Pages serves it from a subfolder.
 const isPages = process.env["GITHUB_PAGES"] === "true";
+const isStatic = isPages || process.env["VERCEL"] === "1";
 
 export default defineConfig({
   vite: {
     plugins: [stripSourceFromThreeJsx, gameChunkUrl],
     ...(isPages && { base: "/ShooterPortfolio/" }),
   },
-  ...(isPages && { nitro: false as const }),
+  ...(isStatic && { nitro: false as const }),
   tanstackStart: {
-    ...(isPages && {
+    ...(isStatic && {
       prerender: { enabled: true, crawlLinks: false, failOnError: true },
       pages: [{ path: "/" }, { path: "/cv" }],
     }),
