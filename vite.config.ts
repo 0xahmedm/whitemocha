@@ -40,7 +40,7 @@ const isStatic = isPages || process.env["VERCEL"] === "1";
 export default defineConfig({
   vite: {
     plugins: [stripSourceFromThreeJsx, gameChunkUrl],
-    ...(isPages && { base: "/ShooterPortfolio/" }),
+    ...(isPages && { base: "/whitemocha/" }),
   },
   ...(isStatic && { nitro: false as const }),
   tanstackStart: {
