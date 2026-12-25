@@ -73,6 +73,9 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
+// Link previews need a full address, so every copy of the site points at the main one.
+const THUMBNAIL = "https://whitemocha.vercel.app/thumbnail.jpg";
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
     meta: [
@@ -91,7 +94,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content: "A playable portfolio. Eight projects, one boss fight, too many ducks.",
       },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { property: "og:image", content: THUMBNAIL },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      {
+        property: "og:image:alt",
+        content: "Ahmed Mahmoud, Game Developer (Unity). A crowd of rubber ducks in a game level.",
+      },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: THUMBNAIL },
     ],
     links: [
       {
