@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { profile, sectionIds, sections } from "@/data/portfolio";
@@ -61,7 +61,7 @@ function Sky() {
   );
 }
 
-/** Blocky clouds, one draw call. */
+/** Blocky clouds, one draw call. They circle the island, so none can drift through the level. */
 function Clouds() {
   const ref = useRef<THREE.InstancedMesh>(null);
   const puffs = useMemo(() => {
@@ -69,7 +69,7 @@ function Clouds() {
     const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     return Array.from({ length: 13 }, () => {
       const a = r() * Math.PI * 2;
-      const d = 48 + r() * 45;
+      const d = 58 + r() * 40;
       const y = -14 + r() * 44;
       return Array.from({ length: 4 }, (_, j) => ({
         x: Math.cos(a) * d + (j - 1.5) * 4 + r() * 2,
@@ -79,17 +79,20 @@ function Clouds() {
       }));
     }).flat();
   }, []);
-  const dummy = useMemo(() => new THREE.Object3D(), []);
-  useFrame(({ clock }) => {
+  useLayoutEffect(() => {
     const mesh = ref.current;
     if (!mesh) return;
+    const dummy = new THREE.Object3D();
     puffs.forEach((p, i) => {
-      dummy.position.set(((p.x + clock.elapsedTime * 0.7 + 110) % 220) - 110, p.y, p.z);
+      dummy.position.set(p.x, p.y, p.z);
       dummy.scale.set(...p.s);
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
     });
     mesh.instanceMatrix.needsUpdate = true;
+  }, [puffs]);
+  useFrame(({ clock }) => {
+    if (ref.current) ref.current.rotation.y = clock.elapsedTime * 0.01;
   });
   return (
     <instancedMesh
