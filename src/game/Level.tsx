@@ -1,11 +1,12 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { profile, sectionIds, sections, type SectionId } from "@/data/portfolio";
+import { profile, sectionIds, sections } from "@/data/portfolio";
 import { playHit, playQuack } from "./audio";
 import { DuckModel } from "./DuckModel";
 import { Developer, Exhibits, openSoon } from "./Exhibits";
 import { fx } from "./fx";
+import { PANELS, type OpenPanel } from "./panels";
 import { Sign } from "./Sign";
 import { game, useGame } from "./store";
 import { protoBox, protoTexture, signTexture, TONES } from "./textures";
@@ -15,9 +16,11 @@ import {
   HALF,
   JUMP_PADS,
   NPC,
+  SHIP_IT,
   noRaycast,
   type Block,
   type HitHandler,
+  type Vec3,
 } from "./world";
 
 /** A default-skybox gradient, because of course it is. */
@@ -181,48 +184,54 @@ function BigSign() {
   );
 }
 
-function Station({ id }: { id: SectionId }) {
-  const s = sections[id];
+/** A shootable target that opens a window. */
+function Station({
+  opens,
+  label: title,
+  hint,
+  position,
+  ink = "#ffffff",
+}: {
+  opens: OpenPanel;
+  label: string;
+  hint: string;
+  position: Vec3;
+  ink?: string;
+}) {
+  const { color } = PANELS[opens];
   const disc = useRef<THREE.Group>(null);
   const hitAt = useRef(-10);
-  const seen = useGame((st) => st.seenSections.includes(id));
   const label = useMemo(
     () =>
       signTexture(
         [
-          { text: s.label, size: 120, color: "#ffffff" },
-          {
-            text: seen ? "opened ✓" : s.hint,
-            size: 58,
-            color: "rgba(255,255,255,0.85)",
-            body: 500,
-            gap: 8,
-          },
+          { text: title, size: 120, color: ink },
+          { text: hint, size: 58, color: ink, body: 500, gap: 8 },
         ],
         1024,
         300,
-        s.color,
+        color,
         36,
       ),
-    [s, seen],
+    [title, hint, ink, color],
   );
   useFrame(({ clock }) => {
     if (!disc.current) return;
     const since = performance.now() / 1000 - hitAt.current;
     const spin = since < 0.8 ? (1 - (1 - since / 0.8) ** 3) * Math.PI * 4 : 0;
     disc.current.rotation.x = spin;
-    disc.current.position.y = 2.2 + Math.sin(clock.elapsedTime * 1.4 + s.position[0]) * 0.07;
+    disc.current.position.y = 2.2 + Math.sin(clock.elapsedTime * 1.4 + position[0]) * 0.07;
   });
   const hit: HitHandler = (h) => {
     hitAt.current = performance.now() / 1000;
     playHit();
-    fx.burst(h.point, [s.color, "#ffffff"], 18, 5);
-    openSoon({ open: id, project: null });
+    fx.burst(h.point, [color, "#ffffff"], 18, 5);
+    openSoon({ open: opens, project: null });
   };
   // Outer targets turn towards the spawn point
-  const yaw = Math.atan2(-s.position[0], 20 - s.position[2]) * 0.8;
+  const yaw = Math.atan2(-position[0], 20 - position[2]) * 0.8;
   return (
-    <group position={s.position} rotation-y={yaw} userData={{ hit }}>
+    <group position={position} rotation-y={yaw} userData={{ hit }}>
       <mesh position-y={0.1} castShadow receiveShadow>
         <boxGeometry args={[1.9, 0.2, 1.2]} />
         <meshStandardMaterial color="#2c3038" />
@@ -241,12 +250,37 @@ function Station({ id }: { id: SectionId }) {
         {[1.25, 0.95, 0.62, 0.3].map((r, i) => (
           <mesh key={r} rotation-x={Math.PI / 2} castShadow={i === 0}>
             <cylinderGeometry args={[r, r, 0.14 + i * 0.03, 48]} />
-            <meshStandardMaterial color={i % 2 ? "#ffffff" : s.color} roughness={0.45} />
+            <meshStandardMaterial color={i % 2 ? "#ffffff" : color} roughness={0.45} />
           </mesh>
         ))}
       </group>
       <Sign map={label} at={[0, 4.35, 0]} size={[4.3, 1.26]} />
     </group>
+  );
+}
+
+function Stations() {
+  const seen = useGame((s) => s.seenSections);
+  const shipped = useGame((s) => s.boss === "dead");
+  return (
+    <>
+      {sectionIds.map((id) => (
+        <Station
+          key={id}
+          opens={id}
+          label={sections[id].label}
+          hint={seen.includes(id) ? "opened ✓" : sections[id].hint}
+          position={sections[id].position}
+        />
+      ))}
+      <Station
+        opens="victory"
+        label="SHIP IT"
+        hint={shipped ? "shipped ✓" : "boss not included"}
+        position={SHIP_IT}
+        ink="#1d2026"
+      />
+    </>
   );
 }
 
@@ -315,9 +349,7 @@ export function Level() {
         <ProtoBlock key={i} {...b} />
       ))}
       <BigSign />
-      {sectionIds.map((id) => (
-        <Station key={id} id={id} />
-      ))}
+      <Stations />
       <Exhibits />
       <Developer position={NPC} />
       <JumpPads />

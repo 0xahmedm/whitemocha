@@ -417,6 +417,17 @@
   .ed-child {
     padding-left: 36px;
   }
+  .ed-count {
+    margin-left: auto;
+    color: var(--ed-dim);
+    font-variant-numeric: tabular-nums;
+  }
+  .ed-node:hover .ed-count {
+    color: inherit;
+  }
+  .ed-node[data-locked="true"]:not(:hover) {
+    color: var(--ed-dim);
+  }
   .ed-child svg {
     color: #8fc1ea;
   }
@@ -1058,6 +1069,25 @@
     height: 100%;
     object-fit: contain;
     background: #14171c;
+  }
+  .in-trophy {
+    position: relative;
+  }
+  /* A locked trophy is only a silhouette */
+  .in-trophy[data-locked="true"] canvas {
+    filter: brightness(0) opacity(0.75);
+  }
+  .in-trophy b {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font: 400 72px/1 var(--font-display);
+    color: #fff;
+    pointer-events: none;
+  }
+  .in-list button[data-locked="true"] strong {
+    color: #b9bfc9;
   }
   .in-thumbs {
     display: flex;

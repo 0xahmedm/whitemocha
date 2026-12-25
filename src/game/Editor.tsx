@@ -1,19 +1,23 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Box,
   ChevronDown,
   CircleAlert,
   Folder,
   Info,
+  Lock,
   Pause,
   Play,
   TriangleAlert,
+  Trophy,
   Volume2,
   VolumeX,
 } from "lucide-react";
-import { education, profile, projects, sectionIds, sections } from "@/data/portfolio";
+import { education, profile, projects, sectionIds } from "@/data/portfolio";
 import { setMuted } from "./audio";
 import { isTouch, openPanel, play } from "./controls";
+import { achievementIds, revealAchievement } from "./jokes";
+import { PANELS, type OpenPanel } from "./panels";
 import { game, useGame, type LogLevel } from "./store";
 
 const ICONS = { log: Info, warn: TriangleAlert, error: CircleAlert };
@@ -40,50 +44,94 @@ export function MuteButton() {
   );
 }
 
+/** A hierarchy folder. The name opens its window; with children, the arrow folds them out. */
+function FolderRow({
+  id,
+  count,
+  startOpen = false,
+  children,
+}: {
+  id: OpenPanel;
+  count?: string;
+  startOpen?: boolean;
+  children?: ReactNode;
+}) {
+  const [open, setOpen] = useState(startOpen);
+  const { title, color } = PANELS[id];
+  return (
+    <li>
+      <div className="ed-row">
+        {children ? (
+          <button
+            className="ed-fold"
+            aria-expanded={open}
+            aria-label={`Toggle ${title.toLowerCase()} list`}
+            onClick={() => setOpen(!open)}
+          >
+            <ChevronDown className={open ? "" : "-rotate-90"} aria-hidden />
+          </button>
+        ) : (
+          <span className="ed-fold" />
+        )}
+        <button
+          className="ed-node"
+          onClick={() => openPanel({ open: id, project: null, achievement: null })}
+        >
+          <Folder style={{ color }} aria-hidden />
+          {title}
+          {count && <span className="ed-count">{count}</span>}
+        </button>
+      </div>
+      {children && open && <ul>{children}</ul>}
+    </li>
+  );
+}
+
 function Hierarchy() {
-  const [open, setOpen] = useState(true);
+  const unlocked = useGame((s) => s.unlocked);
   return (
     <aside className="ed-pane ed-hierarchy" aria-label="Hierarchy">
       <h2 className="ed-tab">Hierarchy</h2>
       <ul className="ed-tree">
         <li className="ed-scene">SampleScene*</li>
-        {sectionIds.map((id) => (
-          <li key={id}>
-            <div className="ed-row">
-              {id === "projects" ? (
+        {sectionIds.map((id) =>
+          id === "projects" ? (
+            <FolderRow key={id} id={id} startOpen>
+              {projects.map((p) => (
+                <li key={p.id}>
+                  <button
+                    className="ed-node ed-child"
+                    onClick={() => openPanel({ open: "projects", project: p.id })}
+                  >
+                    <Box aria-hidden />
+                    {p.name}
+                  </button>
+                </li>
+              ))}
+            </FolderRow>
+          ) : (
+            <FolderRow key={id} id={id} />
+          ),
+        )}
+        <FolderRow id="achievements" count={`${unlocked.length}/${achievementIds.length}`}>
+          {achievementIds.map((id) => {
+            const { on, name } = revealAchievement(id, unlocked);
+            return (
+              <li key={id}>
                 <button
-                  className="ed-fold"
-                  aria-expanded={open}
-                  aria-label="Toggle project list"
-                  onClick={() => setOpen(!open)}
+                  className="ed-node ed-child"
+                  data-locked={!on}
+                  aria-label={on ? name : "Locked achievement"}
+                  onClick={() => openPanel({ open: "achievements", achievement: id })}
                 >
-                  <ChevronDown className={open ? "" : "-rotate-90"} aria-hidden />
+                  {on ? <Trophy aria-hidden /> : <Lock aria-hidden />}
+                  {name}
                 </button>
-              ) : (
-                <span className="ed-fold" />
-              )}
-              <button className="ed-node" onClick={() => openPanel({ open: id, project: null })}>
-                <Folder style={{ color: sections[id].color }} aria-hidden />
-                {sections[id].label.charAt(0) + sections[id].label.slice(1).toLowerCase()}
-              </button>
-            </div>
-            {id === "projects" && open && (
-              <ul>
-                {projects.map((p) => (
-                  <li key={p.id}>
-                    <button
-                      className="ed-node ed-child"
-                      onClick={() => openPanel({ open: "projects", project: p.id })}
-                    >
-                      <Box aria-hidden />
-                      {p.name}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </li>
-        ))}
+              </li>
+            );
+          })}
+        </FolderRow>
+        <FolderRow id="victory" />
         <li className="ed-inert">Duck (Clone)</li>
         <li className="ed-inert">Duck (Clone) (1)</li>
         <li className="ed-inert">Duck (Clone) (Clone)</li>

@@ -30,7 +30,7 @@ export const sections: Record<
     position: [-6.2, 0, 3],
   },
   skills: { label: "SKILLS", hint: "no skill tree", color: "#1f9d6b", position: [6.2, 0, 3] },
-  contact: { label: "CONTACT", hint: "please do", color: "#8a4fd0", position: [12.5, 0, 6] },
+  contact: { label: "CONTACT", hint: "please do", color: "#8a4fd0", position: [10.2, 0, 5.1] },
 };
 
 export const sectionIds = Object.keys(sections) as SectionId[];

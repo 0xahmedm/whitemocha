@@ -45,6 +45,8 @@ export const PEDESTALS: Pedestal[] = [
 ];
 export const PEDESTAL = { size: 5.4, height: 0.4 };
 export const NPC: Vec3 = [-4.8, 0, 12.5];
+/** The "Ship It" target, next to Skills and Contact. */
+export const SHIP_IT: Vec3 = [13.8, 0, 7.7];
 export const JUMP_PADS: { pos: Vec3; boost: number }[] = [
   { pos: [0, 0, -19.5], boost: 21 },
   { pos: [13.5, 1.3, 16], boost: 13 },
@@ -60,7 +62,9 @@ export const COLLIDERS: Collider[] = [
   { min: [-HALF, -3, -HALF], max: [HALF, 0, HALF] },
   ...BLOCKS.map((b) => box(b.pos, b.size)),
   ...PEDESTALS.map((p) => box(p.pos, [PEDESTAL.size, PEDESTAL.height, PEDESTAL.size])),
-  ...sectionIds.map((id) => box(sections[id].position, [1.2, 3.4, 1.2])),
+  ...[...sectionIds.map((id) => sections[id].position), SHIP_IT].map((p) =>
+    box(p, [1.2, 3.4, 1.2]),
+  ),
   box(NPC, [0.9, 1.9, 0.9]),
   // An invisible wall behind the big sign, so the jump pad drops you on top of it. Tradition.
   box([0, 9, -26.1], [27, 6, 0.6]),

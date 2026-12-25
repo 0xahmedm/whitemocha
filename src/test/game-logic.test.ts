@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { projects } from "@/data/portfolio";
 import { parseBoard, slide, solve, type Dir } from "@/game/tilt";
+import { achievementIds, achievements, revealAchievement } from "@/game/jokes";
 import { COLLIDERS, movePlayer, PEDESTALS, PLAYER, SPAWN, type Collider } from "@/game/world";
 
 const floor: Collider = { min: [-50, -1, -50], max: [50, 0, 50] };
@@ -66,6 +67,17 @@ describe("player collision", () => {
     }
     expect(p.x).toBeGreaterThan(3);
     expect(p.y).toBeCloseTo(0.4);
+  });
+});
+
+describe("achievements", () => {
+  it("gives nothing away until an achievement is unlocked", () => {
+    for (const id of achievementIds) {
+      const hidden = JSON.stringify(revealAchievement(id, []));
+      expect(hidden).not.toContain(achievements[id].name);
+      expect(hidden).not.toContain(achievements[id].desc);
+      expect(revealAchievement(id, [id])).toEqual({ on: true, ...achievements[id] });
+    }
   });
 });
 

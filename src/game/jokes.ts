@@ -79,4 +79,12 @@ export const achievements: Record<AchievementId, { name: string; desc: string }>
   reload: { name: "Script Assemblies", desc: "Sit through a domain reload" },
 };
 
+export const achievementIds = Object.keys(achievements) as AchievementId[];
+
+/** What the player may see: locked achievements give nothing away, not even a hint. */
+export const revealAchievement = (id: AchievementId, unlocked: readonly AchievementId[]) =>
+  unlocked.includes(id)
+    ? { on: true, ...achievements[id] }
+    : { on: false, name: "???", desc: "Locked" };
+
 export const pick = <T>(items: readonly T[]): T => items[Math.floor(Math.random() * items.length)]!;

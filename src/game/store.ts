@@ -2,13 +2,13 @@ import { useSyncExternalStore } from "react";
 import type { ProjectId, SectionId } from "@/data/portfolio";
 import { achievements, type AchievementId } from "./jokes";
 import { playAchievement } from "./audio";
+import type { OpenPanel } from "./panels";
 
 export type LogLevel = "log" | "warn" | "error";
 export type LogEntry = { id: number; level: LogLevel; text: string };
-export type OpenPanel = SectionId | "victory";
 
 export const MAG = 12;
-export const DUCKS_TO_BOSS = 8;
+export const DUCKS_TO_BOSS = 15;
 export const BOSS_HP = 24;
 
 type State = {
@@ -16,6 +16,7 @@ type State = {
   look: "lock" | "drag";
   open: OpenPanel | null;
   project: ProjectId | null;
+  achievement: AchievementId | null;
   hitTick: number;
   shots: number;
   ammo: number;
@@ -36,6 +37,7 @@ let state: State = {
   look: "lock",
   open: null,
   project: null,
+  achievement: null,
   hitTick: 0,
   shots: 0,
   ammo: MAG,
